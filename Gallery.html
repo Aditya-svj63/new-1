@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gallery | Teoler Unbounded</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CORE THEMES (DYNAMIC VARIABLES) --- */
+        :root {
+            --brand: #0052FF; /* Electric Blue */
+            --bg-light: #F4F7FA;
+            --text-main: #1A1F2B;
+            --text-sub: #5E6777;
+            --border-color: rgba(0, 0, 0, 0.06);
+            --card-bg: #FFFFFF;
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --nav-border: rgba(255, 255, 255, 0.5);
+            --icon-bg: #F0F4FA;
+        }
+
+        /* --- DARK THEME OVERRIDES --- */
+        [data-theme="dark"] {
+            --bg-light: #0B0F19;
+            --text-main: #F1F5F9;
+            --text-sub: #94A3B8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --card-bg: #111827;
+            --nav-bg: rgba(17, 24, 39, 0.85);
+            --nav-border: rgba(255, 255, 255, 0.05);
+            --icon-bg: #1F2937;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- SCROLL REVEAL ANIMATION STATES (SLOWED DOWN) --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+
+        .reveal-delay-1 { transition-delay: 0.25s; }
+        .reveal-delay-2 { transition-delay: 0.5s; }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* FLOATING NAVIGATION WITH INTEGRATED THEME SWITCHER */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 15px 30px 15px 40px;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border: 1px solid var(--nav-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .nav-logo-group { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+
+        .nav-logo-group img {
+            width: 50px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links { 
+            display: flex; 
+            align-items: center; 
+            gap: 30px; 
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover { color: var(--brand); }
+
+        /* THEME TOGGLE BUTTON STYLES */
+        .theme-toggle-btn {
+            background: var(--icon-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--brand);
+            color: var(--brand);
+        }
+
+        [data-theme="dark"] .sun-icon { display: block; }
+        [data-theme="dark"] .moon-icon { display: none; }
+        .sun-icon { display: none; }
+        .moon-icon { display: block; }
+
+        /* HEADER ALTERNATIVE */
+        .header-alt { 
+            padding: 180px 10% 40px; 
+            text-align: center; 
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header-alt h1 { 
+            font-family: 'Space Grotesk', sans-serif; 
+            font-size: 4rem; 
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 15px; 
+            line-height: 1.1;
+        }
+
+        .header-alt p {
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        /* GALLERY GRID SYSTEM */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            padding: 20px 10% 120px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .gallery-link-wrapper {
+            text-decoration: none;
+            color: inherit;
+            outline: none;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 32px;
+            overflow: hidden;
+            height: 380px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1), box-shadow 0.5s;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1), filter 0.5s ease;
+        }
+
+        .gallery-item:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.08); 
+        }
+        
+        .gallery-item:hover img { 
+            transform: scale(1.06); 
+            filter: brightness(50%); 
+        }
+
+        .caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 50px 30px 30px;
+            background: linear-gradient(transparent, rgba(11, 15, 25, 0.9));
+            color: #FFFFFF;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.3px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+        
+        .gallery-item:hover .caption { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+
+        /* --- CORPORATE FOOTER SYSTEM --- */
+        footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 80px 10% 40px;
+        }
+
+        .footer-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1.2fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand-col h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .footer-brand-col p {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        .footer-col h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        
+        .footer-col ul li a {
+            text-decoration: none;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+        .footer-col ul li a:hover { color: var(--brand); }
+
+        .footer-contact-list { list-style: none; }
+        .footer-contact-list li {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .footer-social-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .footer-social-links a {
+            text-decoration: none;
+            color: var(--text-sub);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .footer-social-links a:hover { color: var(--brand); }
+
+        .footer-bottom {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* --- RESPONSIVE WORK --- */
+        @media (max-width: 1024px) {
+            .header-alt h1 { font-size: 3.2rem; }
+            .gallery-container { padding: 20px 5% 80px; gap: 24px; }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                padding: 15px 20px;
+                gap: 15px;
+                border-radius: 20px;
+                width: 95%;
+                top: 10px;
+            }
+
+            .nav-right { flex-direction: column; gap: 15px; width: 100%; }
+            .nav-links { flex-wrap: wrap; justify-content: center; gap: 15px; }
+
+            .header-alt { padding: 220px 5% 30px; }
+            .header-alt h1 { font-size: 2.5rem; }
+            
+            .gallery-container { grid-template-columns: 1fr; }
+            .gallery-item { height: 320px; border-radius: 24px; }
+
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo-group">
+        <img src="Teoler-Unbounded-Logo-Transparent.png" alt="School Logo">
+        <div class="logo">TEOLER UNBOUNDED</div>
+    </div>
+    <div class="nav-right">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="Gallery.html">Gallery</a>
+            <a href="About.html">About</a>
+            <a href="Contact.html">Contact</a>
+        </div>
+        <button class="theme-toggle-btn" id="themeBtn" aria-label="Toggle structural layout profile theme">
+            <svg class="moon-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            <svg class="sun-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M14 12a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+        </button>
+    </div>
+</nav>
+
+<div class="header-alt reveal">
+    <h1>Moments in <span style="color: var(--brand)">Motion.</span></h1>
+    <p>A visual journey through our student-led initiatives.</p>
+</div>
+
+<div class="gallery-container">
+    <a href="Unt3.html" class="gallery-link-wrapper reveal">
+        <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1500&q=80" alt="Planet and People">
+            <div class="caption">Planet & People Initiative</div>
+        </div>
+    </a>
+
+    <a href="Unt2.htm" class="gallery-link-wrapper reveal reveal-delay-1">
+        <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1500&q=80" alt="Pen and Stage">
+            <div class="caption">Pen & Stage Performance</div>
+        </div>
+    </a>
+
+    <a href="Unt1.html" class="gallery-link-wrapper reveal reveal-delay-2">
+        <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1500&q=80" alt="Science">
+            <div class="caption">Science Club Experiments</div>
+        </div>
+    </a>
+
+    <a href="Unt5.html" class="gallery-link-wrapper reveal">
+        <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80" alt="Binary Club">
+            <div class="caption">Binary Club Coding Studio</div>
+        </div>
+    </a>
+
+    <a href="Unt4.htm" class="gallery-link-wrapper reveal reveal-delay-1">
+        <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=800&q=80" alt="Artbeat Club">
+            <div class="caption">Artbeat Creative Showcase</div>
+        </div>
+    </a>
+</div>
+
+<footer>
+    <div class="footer-grid reveal">
+        <div class="footer-brand-col">
+            <h3>Teoler Unbounded</h3>
+            <p>Empowering students to lead, innovate, and transform ideas into impact.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#clubs">Features</a></li>
+                <li><a href="index.html#clubs">Clubs</a></li>
+                <li><a href="Contact.html">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact Info</h4>
+            <ul class="footer-contact-list">
+                <li>Email: info@teolerunbounded.com</li>
+                <li>Phone: +1 (555) 123-4567</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Follow Us</h4>
+            <div class="footer-social-links">
+                <a href="#">Twitter</a>
+                <a href="#">Instagram</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 Teoler Unbounded. All rights reserved.</p>
+        <div>Made with ♡ by Team-A</div>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        
+        // --- 1. THEME SWITCH ENGINE ---
+        const themeBtn = document.getElementById("themeBtn");
+        const currentTheme = localStorage.getItem("theme") || "light";
+        
+        if (currentTheme === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+
+        themeBtn.addEventListener("click", function() {
+            let theme = document.documentElement.getAttribute("data-theme");
+            if (theme === "dark") {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("theme", "light");
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("theme", "dark");
+            }
+        });
+
+        // --- 2. HIGH-PERFORMANCE SCROLL REVEALS ---
+        const observerOptions = {
+            root: null, 
+            rootMargin: "0px",
+            threshold: 0.12
+        };
+
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target);
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(revealCallback, observerOptions);
+        const targets = document.querySelectorAll(".reveal");
+        targets.forEach(target => observer.observe(target));
+    });
+</script>
+
+</body>
+</html>

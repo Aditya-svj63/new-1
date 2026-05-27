@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen & Stage | Teoler Unbounded</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CORE THEMES (DYNAMIC VARIABLES) --- */
+        :root {
+            --brand: #8b5cf6; /* Artistic Purple */
+            --brand-dark: #4c1d95;
+            --accent: #f59e0b; /* Stage Gold */
+            --bg-light: #faf5ff;
+            --text-main: #1A1F2B;
+            --text-sub: #475569;
+            --card-bg: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.06);
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --nav-border: rgba(255, 255, 255, 0.5);
+            --icon-bg: #F5EEFE;
+        }
+
+        /* --- DARK THEME OVERRIDES --- */
+        [data-theme="dark"] {
+            --bg-light: #0B0F19;
+            --text-main: #F1F5F9;
+            --text-sub: #94A3B8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --card-bg: #111827;
+            --nav-bg: rgba(17, 24, 39, 0.85);
+            --nav-border: rgba(255, 255, 255, 0.05);
+            --icon-bg: #1F2937;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.8;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- SCROLL REVEAL ANIMATION STATES (SLOWED DOWN) --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+
+        .reveal-delay-1 { transition-delay: 0.25s; }
+        .reveal-delay-2 { transition-delay: 0.5s; }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* FLOATING NAVIGATION WITH INTEGRATED THEME SWITCHER */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 15px 30px 15px 40px;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border: 1px solid var(--nav-border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .nav-logo-group { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+
+        .nav-logo-group img {
+            width: 50px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .logo { 
+            font-family: 'Space Grotesk', sans-serif; 
+            font-weight: 700; 
+            font-size: 1.2rem; 
+            letter-spacing: -0.5px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links { 
+            display: flex; 
+            align-items: center; 
+            gap: 30px; 
+        }
+
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text-main); 
+            font-weight: 500; 
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { color: var(--brand); }
+
+        /* THEME TOGGLE BUTTON STYLES */
+        .theme-toggle-btn {
+            background: var(--icon-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--brand);
+            color: var(--brand);
+        }
+
+        [data-theme="dark"] .sun-icon { display: block; }
+        [data-theme="dark"] .moon-icon { display: none; }
+        .sun-icon { display: none; }
+        .moon-icon { display: block; }
+
+        /* HERO SECTION */
+        .club-hero {
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1500&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 0 10%;
+        }
+
+        .club-hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .club-hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            opacity: 0.9;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: var(--brand-dark);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        /* CONTENT SECTION */
+        .content-container {
+            max-width: 800px;
+            margin: -60px auto 100px;
+            background: var(--card-bg);
+            padding: 80px 60px;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.05);
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        .content-container h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            color: var(--brand-dark);
+        }
+
+        [data-theme="dark"] .content-container h2 {
+            color: var(--brand);
+        }
+
+        .content-container p {
+            font-size: 1.15rem;
+            color: var(--text-sub);
+            margin-bottom: 25px;
+        }
+
+        .highlight-box {
+            background: var(--bg-light);
+            border-left: 5px solid var(--brand);
+            padding: 30px;
+            border-radius: 0 20px 20px 0;
+            margin: 40px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .highlight-box h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--brand-dark);
+            margin-bottom: 10px;
+            font-size: 1.25rem;
+        }
+
+        [data-theme="dark"] .highlight-box h4 {
+            color: var(--brand);
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: var(--text-main);
+            color: var(--card-bg);
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .back-btn:hover {
+            background: var(--brand);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(139, 92, 246, 0.2);
+        }
+
+        /* --- 1. WHY THESE CLUBS SECTION --- */
+        .why-section {
+            padding: 100px 10%;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .why-container {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 60px;
+            max-width: 1100px;
+            margin: 0 auto;
+            align-items: center;
+        }
+
+        .why-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.2rem;
+            line-height: 1.15;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            color: var(--text-main);
+        }
+
+        .why-header h2 span { color: var(--brand); }
+
+        .why-content {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        .why-text {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: var(--text-sub);
+        }
+
+        .why-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .stat-item {
+            padding: 24px;
+            background: var(--bg-light);
+            border-radius: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--brand);
+            border-top: 1px solid var(--border-color);
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .stat-item h4 {
+            font-size: 2.2rem;
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            margin-bottom: 4px;
+        }
+
+        [data-theme="dark"] .stat-item h4 {
+            color: var(--brand);
+        }
+
+        .stat-item p {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- 4. GLOBAL FOOTER SYSTEM --- */
+        footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 80px 10% 40px;
+            text-align: left;
+            color: var(--text-main);
+        }
+
+        .footer-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1.2fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand-col h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        .footer-brand-col p {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            line-height: 1.6;
+        }
+
+        .footer-col h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        
+        .footer-col ul li a {
+            text-decoration: none;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+        .footer-col ul li a:hover { color: var(--brand); }
+
+        .footer-bottom {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding-top: 40px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* --- COMPREHENSIVE RESPONSIVE DESIGN (MOBILE ADAPTATION) --- */
+        @media (max-width: 1024px) {
+            nav { width: 95%; padding: 12px 25px; }
+            .footer-grid { grid-template-columns: 1.2fr 1fr; gap: 40px; }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                border-radius: 30px;
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+                top: 10px;
+            }
+
+            .nav-right {
+                flex-direction: column;
+                gap: 15px;
+                width: 100%;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .club-hero h1 { font-size: 2.5rem; }
+            
+            .content-container { 
+                padding: 40px 25px; 
+                margin: -30px 20px 60px; 
+                border-radius: 24px;
+            }
+
+            .why-container { grid-template-columns: 1fr; gap: 40px; }
+            .why-header h2 { font-size: 2.4rem; }
+            .why-stats { grid-template-columns: 1fr; gap: 20px; }
+
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+
+            .back-btn {
+                bottom: 20px;
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                width: fit-content;
+            }
+            .back-btn:hover {
+                transform: translateX(-50%) translateY(-3px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo-group">
+        <img src="Teoler-Unbounded-Logo-Transparent.png" alt="School Logo">
+        <div class="logo">TEOLER UNBOUNDED</div>
+    </div>
+    <div class="nav-right">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="Gallery.html">Gallery</a>
+            <a href="About.html">About</a>
+            <a href="Contact.html">Contact</a>
+        </div>
+        <button class="theme-toggle-btn" id="themeBtn" aria-label="Toggle layout color theme">
+            <svg class="moon-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+            <svg class="sun-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+        </button>
+    </div>
+</nav>
+
+<header class="club-hero">
+    <div class="badge">Art, Voice & Performance</div>
+    <h1>Pen & Stage</h1>
+    <p>Where every story finds its spotlight.</p>
+</header>
+
+<div class="content-container reveal">
+    <h2>Expression Unbound</h2>
+    <p>
+        Pen and Stage is a creative sanctuary for writers, actors, and poets. We believe that every voice deserves to be heard, whether it’s through the quiet stroke of a pen or a powerful monologue under the theater lights.
+    </p>
+
+    <div class="highlight-box reveal reveal-delay-1">
+        <h4>Creative Showcases</h4>
+        <p style="margin-bottom:0; font-size: 1rem;">From open mic nights to full-scale dramatic productions, we provide the platform for students to present their vulnerability and vision to the community.</p>
+    </div>
+
+    <p>
+        The club invites guest speakers—authors, playwrights, and theater professionals—to share real-world insights, inspiring members to pursue their passions with professional purpose.
+    </p>
+
+    <p>
+        Joining Pen and Stage means becoming part of a creative family. Members develop critical life skills: public speaking, teamwork, empathy, and leadership. Here, you don’t just learn theater; you learn to connect.
+    </p>
+
+    <p style="text-align: center; font-weight: 700; color: var(--brand); font-size: 1.3rem; margin-top: 50px;">
+        "Every story matters. Every voice deserves a spotlight."
+    </p>
+</div>
+
+<section class="why-section">
+    <div class="why-container">
+        <div class="why-header reveal">
+            <h2>Why this <span>clubs?</span></h2>
+        </div>
+        <div class="why-content reveal reveal-delay-1">
+            <p class="why-text">
+                Our clubs provide students with safe environments to prototype concepts, command structural initiatives, and cultivate micro-communities centered around future-facing professional fields.
+            </p>
+            <div class="why-stats">
+                <div class="stat-item">
+                    <h4>5+</h4>
+                    <p>Active Student Modules</p>
+                </div>
+                <div class="stat-item">
+                    <h4>250+</h4>
+                    <p>Enrolled Members</p>
+                </div>
+                <div class="stat-item">
+                    <h4>12+</h4>
+                    <p>Annual Live Events</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<a href="javascript:history.back()" class="back-btn">← Back</a>
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-brand-col">
+            <h3>Teoler Unbounded</h3>
+            <p>Empowering students to lead, innovate, and transform ideas into impact.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#features">Features</a></li>
+                <li><a href="index.html#clubs">Clubs</a></li>
+                <li><a href="Contact.html">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact Info</h4>
+            <ul>
+                <li><a href="mailto:info@teolerunbounded.com" style="pointer-events: auto;">Email: info@teolerunbounded.com</a></li>
+                <li><a href="tel:+15551234567" style="pointer-events: auto;">Phone: +1 (555) 123-4567</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Follow Us</h4>
+            <ul>
+                <li><a href="#">Twitter</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">LinkedIn</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Teoler Unbounded. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const themeBtn = document.getElementById("themeBtn");
+        let currentTheme = localStorage.getItem("theme") || "light";
+        
+        if (currentTheme === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        }
+
+        themeBtn.addEventListener("click", function() {
+            let theme = document.documentElement.getAttribute("data-theme");
+            if (theme === "dark") {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("theme", "light");
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("theme", "dark");
+            }
+        });
+
+        const observerOptions = {
+            root: null,
+            rootMargin: "0px",
+            threshold: 0.12
+        };
+
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target);
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(revealCallback, observerOptions);
+        const targets = document.querySelectorAll(".reveal");
+        targets.forEach(target => observer.observe(target));
+    });
+</script>
+
+</body>
+</html>
